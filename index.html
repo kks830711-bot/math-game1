@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>정수와 유리수 덧셈·뺄셈 게임</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Noto Sans KR", Arial, sans-serif;
+      background: linear-gradient(135deg, #eef6ff, #f9fbff);
+      color: #1f2937;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      color: #1d4ed8;
+    }
+    .sub {
+      margin: 0;
+      color: #4b5563;
+      line-height: 1.6;
+    }
+    .top-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .stat {
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat .label {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+    .stat .value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    select, button, input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      font-size: 16px;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      font-weight: 700;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(1px); }
+    .btn-start { background: #2563eb; color: white; }
+    .btn-next { background: #10b981; color: white; }
+    .btn-restart { background: #f59e0b; color: white; }
+    .problem-box {
+      text-align: center;
+      padding: 28px 16px;
+    }
+    .level-badge {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #ede9fe;
+      color: #6d28d9;
+      font-weight: 700;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+    .problem {
+      font-size: 42px;
+      font-weight: 800;
+      margin: 10px 0 24px;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+    .answer-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .answer-row input {
+      max-width: 260px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .feedback {
+      margin-top: 18px;
+      min-height: 40px;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .correct { color: #059669; }
+    .wrong { color: #dc2626; }
+    .hint {
+      margin-top: 10px;
+      text-align: center;
+      color: #475569;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .history-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .history-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .footer-note {
+      text-align: center;
+      color: #64748b;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .hidden { display: none; }
+
+    @media (max-width: 760px) {
+      .top-grid, .controls {
+        grid-template-columns: 1fr 1fr;
+      }
+      .problem { font-size: 30px; }
+    }
+    @media (max-width: 520px) {
+      .top-grid, .controls {
+        grid-template-columns: 1fr;
+      }
+      .problem { font-size: 25px; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>정수와 유리수 덧셈·뺄셈 게임</h1>
+      <p class="sub">
+        중학교 1학년 학생이 정수와 유리수의 덧셈, 뺄셈을 재미있게 연습할 수 있는 게임입니다.<br>
+        난이도를 고르고 시작하면 제한 시간 안에 최대한 많이 맞혀 보세요.
+      </p>
+
+      <div class="controls">
+        <div>
+          <label for="mode">문제 유형</label>
+          <select id="mode">
+            <option value="mixed">정수 + 유리수 섞기</option>
+            <option value="integer">정수만</option>
+            <option value="rational">유리수만</option>
+          </select>
+        </div>
+        <div>
+          <label for="difficulty">난이도</label>
+          <select id="difficulty">
+            <option value="easy">쉬움</option>
+            <option value="medium" selected>보통</option>
+            <option value="hard">어려움</option>
+          </select>
+        </div>
+        <div>
+          <label for="timeLimit">제한 시간</label>
+          <select id="timeLimit">
+            <option value="60">60초</option>
+            <option value="90" selected>90초</option>
+            <option value="120">120초</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:end;">
+          <button class="btn-start" id="startBtn">게임 시작</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="top-grid">
+        <div class="stat">
+          <div class="label">남은 시간</div>
+          <div class="value" id="timer">90</div>
+        </div>
+        <div class="stat">
+          <div class="label">점수</div>
+          <div class="value" id="score">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">푼 문제 수</div>
+          <div class="value" id="count">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">정답률</div>
+          <div class="value" id="accuracy">0%</div>
+        </div>
+      </div>
+
+      <div class="problem-box">
+        <div class="level-badge" id="levelBadge">보통 · 정수 + 유리수 섞기</div>
+        <div class="problem" id="problemText">시작 버튼을 누르면 문제가 나옵니다.</div>
+        <div class="answer-row">
+          <input type="text" id="answerInput" placeholder="정답 입력" disabled />
+          <button class="btn-next" id="submitBtn" disabled>정답 확인</button>
+          <button class="btn-restart" id="nextBtn" disabled>다음 문제</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <div class="hint" id="hintText">유리수는 분수 또는 소수로 입력해도 됩니다. 예: 1/2, -3/4, 0.5</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0; color:#1e40af;">최근 풀이 기록</h2>
+      <div class="history-list" id="historyList">
+        <div class="history-item">아직 기록이 없습니다.</div>
+      </div>
+      <div class="footer-note">팁: 분수 문제는 통분보다 먼저 부호를 살펴보면 계산이 쉬워집니다.</div>
+    </div>
+  </div>
+
+  <script>
+    const timerEl = document.getElementById('timer');
+    const scoreEl = document.getElementById('score');
+    const countEl = document.getElementById('count');
+    const accuracyEl = document.getElementById('accuracy');
+    const problemText = document.getElementById('problemText');
+    const answerInput = document.getElementById('answerInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const feedback = document.getElementById('feedback');
+    const historyList = document.getElementById('historyList');
+    const startBtn = document.getElementById('startBtn');
+    const modeSelect = document.getElementById('mode');
+    const difficultySelect = document.getElementById('difficulty');
+    const timeLimitSelect = document.getElementById('timeLimit');
+    const levelBadge = document.getElementById('levelBadge');
+
+    let score = 0;
+    let total = 0;
+    let correct = 0;
+    let timeLeft = 90;
+    let timer = null;
+    let currentProblem = null;
+    let gameActive = false;
+    let history = [];
+
+    function gcd(a, b) {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    function simplifyFraction(n, d) {
+      if (d === 0) return { n: 0, d: 1 };
+      if (d < 0) {
+        n = -n;
+        d = -d;
+      }
+      const g = gcd(n, d);
+      return { n: n / g, d: d / g };
+    }
+
+    function fractionToString(fr) {
+      const s = simplifyFraction(fr.n, fr.d);
+      if (s.d === 1) return String(s.n);
+      return `${s.n}/${s.d}`;
+    }
+
+    function fractionToDisplay(fr) {
+      const s = simplifyFraction(fr.n, fr.d);
+      if (s.d === 1) return `${s.n}`;
+      return `${s.n}/${s.d}`;
+    }
+
+    function addFractions(a, b) {
+      return simplifyFraction(a.n * b.d + b.n * a.d, a.d * b.d);
+    }
+
+    function subFractions(a, b) {
+      return simplifyFraction(a.n * b.d - b.n * a.d, a.d * b.d);
+    }
+
+    function parseInput(value) {
+      const v = value.trim().replace(/\s+/g, '');
+      if (!v) return null;
+
+      if (v.includes('/')) {
+        const parts = v.split('/');
+        if (parts.length !== 2) return null;
+        const n = Number(parts[0]);
+        const d = Number(parts[1]);
+        if (!Number.isFinite(n) || !Number.isFinite(d) || d === 0) return null;
+        return simplifyFraction(n, d);
+      }
+
+      const num = Number(v);
+      if (!Number.isFinite(num)) return null;
+
+      const str = v;
+      if (str.includes('.')) {
+        const decimals = str.split('.')[1].length;
+        const d = Math.pow(10, decimals);
+        const n = Math.round(num * d);
+        return simplifyFraction(n, d);
+      }
+
+      return { n: num, d: 1 };
+    }
+
+    function isSameFraction(a, b) {
+      const x = simplifyFraction(a.n, a.d);
+      const y = simplifyFraction(b.n, b.d);
+      return x.n === y.n && x.d === y.d;
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function randomNonZeroInt(min, max) {
+      let num = 0;
+      while (num === 0) {
+        num = randInt(min, max);
+      }
+      return num;
+    }
+
+    function randomFraction(difficulty) {
+      let numeratorRange, denominatorRange;
+      if (difficulty === 'easy') {
+        numeratorRange = 5;
+        denominatorRange = 6;
+      } else if (difficulty === 'medium') {
+        numeratorRange = 9;
+        denominatorRange = 9;
+      } else {
+        numeratorRange = 12;
+        denominatorRange = 12;
+      }
+
+      let n = 0;
+      let d = 1;
+      while (n === 0) {
+        n = randInt(-numeratorRange, numeratorRange);
+      }
+      d = randInt(2, denominatorRange);
+      return simplifyFraction(n, d);
+    }
+
+    function randomInteger(difficulty) {
+      if (difficulty === 'easy') return { n: randomNonZeroInt(-10, 10), d: 1 };
+      if (difficulty === 'medium') return { n: randomNonZeroInt(-20, 20), d: 1 };
+      return { n: randomNonZeroInt(-30, 30), d: 1 };
+    }
+
+    function makeOperand(mode, difficulty) {
+      if (mode === 'integer') return randomInteger(difficulty);
+      if (mode === 'rational') return randomFraction(difficulty);
+      return Math.random() < 0.5 ? randomInteger(difficulty) : randomFraction(difficulty);
+    }
+
+    function niceSignedText(fr) {
+      const text = fractionToDisplay(fr);
+      return fr.n < 0 ? `(${text})` : text;
+    }
+
+    function generateProblem() {
+      const mode = modeSelect.value;
+      const difficulty = difficultySelect.value;
+      const op = Math.random() < 0.5 ? '+' : '-';
+      let a = makeOperand(mode, difficulty);
+      let b = makeOperand(mode, difficulty);
+
+      if (difficulty === 'easy') {
+        // 너무 복잡한 쉬움 문제 방지
+        if (a.d !== 1 && b.d !== 1) {
+          b.d = a.d;
+          b = simplifyFraction(b.n, b.d);
+        }
+      }
+
+      const answer = op === '+' ? addFractions(a, b) : subFractions(a, b);
+
+      return {
+        left: a,
+        right: b,
+        op,
+        answer,
+        text: `${niceSignedText(a)} ${op} ${niceSignedText(b)} = ?`
+      };
+    }
+
+    function updateStats() {
+      scoreEl.textContent = score;
+      countEl.textContent = total;
+      accuracyEl.textContent = total === 0 ? '0%' : `${Math.round((correct / total) * 100)}%`;
+    }
+
+    function updateBadge() {
+      const modeMap = {
+        mixed: '정수 + 유리수 섞기',
+        integer: '정수만',
+        rational: '유리수만'
+      };
+      const diffMap = {
+        easy: '쉬움',
+        medium: '보통',
+        hard: '어려움'
+      };
+      levelBadge.textContent = `${diffMap[difficultySelect.value]} · ${modeMap[modeSelect.value]}`;
+    }
+
+    function renderHistory() {
+      historyList.innerHTML = '';
+      if (history.length === 0) {
+        historyList.innerHTML = '<div class="history-item">아직 기록이 없습니다.</div>';
+        return;
+      }
+      history.slice(-8).reverse().forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `${item.result} <strong>${item.problem}</strong><br>입력한 답: ${item.userAnswer} / 정답: ${item.correctAnswer}`;
+        historyList.appendChild(div);
+      });
+    }
+
+    function newProblem() {
+      currentProblem = generateProblem();
+      problemText.textContent = currentProblem.text;
+      answerInput.value = '';
+      answerInput.disabled = false;
+      submitBtn.disabled = false;
+      nextBtn.disabled = true;
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+      answerInput.focus();
+    }
+
+    function checkAnswer() {
+      if (!gameActive || !currentProblem) return;
+
+      const parsed = parseInput(answerInput.value);
+      if (!parsed) {
+        feedback.textContent = '입력 형식을 확인하세요. 예: -3, 1/2, -0.75';
+        feedback.className = 'feedback wrong';
+        return;
+      }
+
+      total += 1;
+      const right = isSameFraction(parsed, currentProblem.answer);
+      const correctAnswer = fractionToString(currentProblem.answer);
+
+      if (right) {
+        correct += 1;
+        score += 10;
+        feedback.textContent = `정답입니다! (+10점)`;
+        feedback.className = 'feedback correct';
+      } else {
+        feedback.textContent = `오답입니다. 정답은 ${correctAnswer} 입니다.`;
+        feedback.className = 'feedback wrong';
+      }
+
+      history.push({
+        result: right ? '⭕ 정답' : '❌ 오답',
+        problem: currentProblem.text,
+        userAnswer: answerInput.value,
+        correctAnswer
+      });
+
+      updateStats();
+      renderHistory();
+      answerInput.disabled = true;
+      submitBtn.disabled = true;
+      nextBtn.disabled = false;
+    }
+
+    function startGame() {
+      clearInterval(timer);
+      score = 0;
+      total = 0;
+      correct = 0;
+      history = [];
+      timeLeft = Number(timeLimitSelect.value);
+      gameActive = true;
+
+      updateBadge();
+      updateStats();
+      renderHistory();
+      timerEl.textContent = timeLeft;
+      startBtn.textContent = '다시 시작';
+      newProblem();
+
+      timer = setInterval(() => {
+        timeLeft -= 1;
+        timerEl.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      clearInterval(timer);
+      gameActive = false;
+      answerInput.disabled = true;
+      submitBtn.disabled = true;
+      nextBtn.disabled = true;
+      problemText.textContent = '게임 종료! 아래 결과를 확인하세요.';
+      feedback.className = 'feedback correct';
+      feedback.textContent = `최종 점수 ${score}점 · ${total}문제 풀이 · 정답 ${correct}개`;
+    }
+
+    startBtn.addEventListener('click', startGame);
+    submitBtn.addEventListener('click', checkAnswer);
+    nextBtn.addEventListener('click', () => {
+      if (gameActive) newProblem();
+    });
+
+    answerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        if (!submitBtn.disabled) {
+          checkAnswer();
+        } else if (!nextBtn.disabled) {
+          newProblem();
+        }
+      }
+    });
+
+    modeSelect.addEventListener('change', updateBadge);
+    difficultySelect.addEventListener('change', updateBadge);
+    updateBadge();
+  </script>
+</body>
+</html>
